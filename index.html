@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertandingan Nyanyian Online</title>
+
+<style>
+
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:#eef6ff;
+    margin:0;
+}
+
+.container{
+
+    max-width:900px;
+    margin:30px auto;
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 5px 20px rgba(0,0,0,.2);
+
+}
+
+h1{
+    text-align:center;
+    color:#1565c0;
+}
+
+.lyrics{
+
+    background:#fff8dc;
+    border:2px dashed orange;
+    padding:20px;
+    font-size:22px;
+    line-height:1.8;
+    border-radius:10px;
+    margin-top:20px;
+
+}
+
+.controls{
+
+    text-align:center;
+    margin-top:25px;
+
+}
+
+button{
+
+    padding:15px 30px;
+    margin:10px;
+    font-size:18px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    color:white;
+
+}
+
+#start{
+background:#2e7d32;
+}
+
+#stop{
+background:#d32f2f;
+}
+
+#download{
+background:#1565c0;
+display:none;
+}
+
+audio{
+width:100%;
+margin-top:20px;
+}
+
+.status{
+
+text-align:center;
+font-size:22px;
+margin-top:20px;
+font-weight:bold;
+
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>PERTANDINGAN NYANYIAN ONLINE</h1>
+
+<div class="lyrics">
+
+<h2>LIRIK</h2>
+
+<p>
+
+Masukkan lirik lagu di sini.<br><br>
+
+Contoh:<br>
+
+Kami murid SK Kampong Ladang...<br>
+
+Berusaha mencapai kejayaan...<br>
+
+Dengan semangat yang gemilang...<br>
+
+Menuju masa hadapan...
+
+</p>
+
+</div>
+
+<div class="controls">
+
+<button id="start">🎤 Mula Rekod</button>
+
+<button id="stop">⏹️ Henti Rekod</button>
+
+<button id="download">⬇️ Muat Turun Rakaman</button>
+
+</div>
+
+<div class="status" id="status">
+Belum Merakam
+</div>
+
+<audio id="audio" controls></audio>
+
+</div>
+
+<script>
+
+let mediaRecorder;
+let chunks=[];
+
+const startBtn=document.getElementById("start");
+const stopBtn=document.getElementById("stop");
+const downloadBtn=document.getElementById("download");
+const audio=document.getElementById("audio");
+const status=document.getElementById("status");
+
+startBtn.onclick=async()=>{
+
+const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+
+mediaRecorder=new MediaRecorder(stream);
+
+mediaRecorder.start();
+
+status.innerHTML="🔴 Sedang Merakam...";
+
+chunks=[];
+
+mediaRecorder.ondataavailable=e=>{
+
+chunks.push(e.data);
+
+}
+
+mediaRecorder.onstop=()=>{
+
+const blob=new Blob(chunks,{type:'audio/webm'});
+
+const url=URL.createObjectURL(blob);
+
+audio.src=url;
+
+downloadBtn.style.display="inline-block";
+
+downloadBtn.onclick=()=>{
+
+const a=document.createElement("a");
+
+a.href=url;
+
+a.download="RakamanNyanyian.webm";
+
+a.click();
+
+}
+
+status.innerHTML="✅ Rakaman Siap";
+
+}
+
+}
+
+stopBtn.onclick=()=>{
+
+mediaRecorder.stop();
+
+}
+
+</script>
+
+</body>
+</html>
